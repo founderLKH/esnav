@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title data-i18n="meta.privacy.title">개인정보 처리방침 · ESNAV</title>
-  <meta name="description" content="에스네브(ESNAV) 정적 홈페이지의 개인정보 처리방침 및 공개 데이터 고지입니다. 쿠키·추적 도구를 사용하지 않습니다." data-i18n-attr="content:meta.privacy.desc">
+  <meta name="description" content="에스네브(ESNAV) 정적 홈페이지의 개인정보 처리방침 및 공개 데이터 고지입니다. 자체 분석·광고 도구는 사용하지 않으며, 제휴 검증 스크립트가 로드됩니다." data-i18n-attr="content:meta.privacy.desc">
   <meta name="theme-color" content="#091627">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://founderlkh.github.io/esnav/privacy.html">
@@ -21,6 +21,17 @@
   <link rel="apple-touch-icon" href="assets/esnav-icon-dark-1024.png">
 
   <link rel="stylesheet" href="assets/styles.css">
+
+  <!-- Travelpayouts Drive (affiliate verification) -->
+  <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  (function () {
+    var script = document.createElement("script");
+    script.async = 1;
+    script.setAttribute("data-cmp-ab","2");
+    script.src = 'https://tp-em.com/NjMwMDk2.js?t=630096';
+    document.head.appendChild(script);
+  })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="a11y.skip">본문으로 바로가기</a>
@@ -94,8 +105,9 @@
           <h2 data-i18n="privacy.s2.h">2. 자동으로 저장되는 정보</h2>
           <ul>
             <li data-i18n="privacy.s2.li1">선택한 언어 설정은 브라우저 저장소(localStorage)에만 저장되며 서버로 전송되지 않습니다.</li>
-            <li data-i18n="privacy.s2.li2">쿠키, 광고 식별자, 접속 통계·분석 도구, 추적 픽셀을 현재 사용하지 않습니다.</li>
+            <li data-i18n="privacy.s2.li2">ESNAV 자체적으로는 접속 통계·분석 도구나 광고 픽셀을 사용하지 않습니다. 다만 아래 제휴 검증 스크립트가 제휴 추적용 쿠키를 설정할 수 있습니다.</li>
             <li data-i18n="privacy.s2.li3">URL의 언어 파라미터(?lang=)는 페이지를 열 때 선택된 언어를 표시하는 용도로만 쓰입니다.</li>
+            <li data-i18n="privacy.s2.li4">제휴 프로그램 검증을 위해 Travelpayouts Drive 스크립트(tp-em.com/NjMwMDk2.js)가 페이지에 로드되며, 이 스크립트는 제휴 링크 추적을 위한 쿠키를 설정할 수 있습니다.</li>
           </ul>
         </section>
 
@@ -119,7 +131,7 @@
           <p data-i18n="privacy.s6.p">공식 문의 창구는 준비 중입니다. 이 방침이 변경되면 본 페이지에 최종 업데이트 날짜와 함께 게시합니다.</p>
         </section>
 
-        <p class="note-box" data-i18n="privacy.note">이 페이지는 쿠키·추적 도구 없이 동작하는 정적 안내문이며, 법률 자문을 대체하지 않습니다. 정식 서비스 오픈 시 관련 법령에 맞춰 내용을 보완합니다.</p>
+        <p class="note-box" data-i18n="privacy.note">이 페이지는 법률 자문을 대체하지 않는 정적 안내문입니다. 정식 서비스 오픈 시 관련 법령에 맞춰 내용을 보완합니다.</p>
 
         <a class="back-link" href="index.html"><span aria-hidden="true">←</span><span data-i18n="privacy.back">홈으로 돌아가기</span></a>
       </div>
