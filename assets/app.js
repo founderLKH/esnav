@@ -78,6 +78,7 @@
     popLoaded: false,
     popArea: 'all',
     popTag: 'all',
+    popQ: '',
     q: '',
     cat: 'all',
     region: 'all',
@@ -113,6 +114,105 @@
       });
     }
     return s;
+  }
+
+  /* ---------- search helpers (Korean · English · 14-language labels) ---------- */
+
+  // Revised Romanization (simple, no assimilation) so "gangnam", "myeongdong" or "jeju"
+  // also match Korean names, districts and addresses.
+  var RR_INITIAL = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+  var RR_MEDIAL = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
+  var RR_FINAL = ['', 'k', 'k', 'ks', 'n', 'nj', 'nh', 't', 'l', 'lk', 'lm', 'lb', 'ls', 'lt', 'lp', 'lh', 'm', 'p', 'ps', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+
+  function rrRomanize(str) {
+    str = String(str == null ? '' : str);
+    var out = '';
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) {
+        var idx = c - 0xAC00;
+        out += RR_INITIAL[Math.floor(idx / 588)] + RR_MEDIAL[Math.floor((idx % 588) / 28)] + RR_FINAL[idx % 28];
+      } else {
+        out += str.charAt(i);
+      }
+    }
+    return out;
+  }
+
+  // Lowercase, compatibility-normalize, then strip Latin accents (Séoul -> seoul) for forgiving matching.
+  function normText(s) {
+    s = String(s == null ? '' : s);
+    try { s = s.normalize('NFKC'); } catch (e) { /* noop */ }
+    s = s.toLowerCase();
+    try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { /* noop */ }
+    return s;
+  }
+
+  function compactText(s) {
+    return s.replace(/[\s\-_.,·•\/\\()'"“”‘’\[\]{}<>:;!?|]+/g, '');
+  }
+
+  function buildHay(parts) {
+    var q = normText(parts.filter(function (x) { return x !== null && x !== undefined && x !== ''; }).join(' '));
+    return { _q: q, _qc: compactText(q) };
+  }
+
+  function tokensOf(q) {
+    var n = normText(q).trim();
+    return n ? n.split(/\s+/) : [];
+  }
+
+  function matchTokens(item, tokens) {
+    for (var i = 0; i < tokens.length; i++) {
+      var ck = compactText(tokens[i]);
+      if (!ck) continue;
+      if (item._qc.indexOf(ck) !== -1) continue;
+      if (item._digits) {
+        var dg = tokens[i].replace(/[^0-9]/g, '');
+        if (dg.length >= 3 && item._digits.indexOf(dg) !== -1) continue;
+      }
+      return false;
+    }
+    return true;
+  }
+
+  // One label key (tag.head, region.seoul, pop.area.gangnam, badge.large ...) across all 14 languages.
+  function eachLangLabel(key) {
+    var out = [];
+    if (!state.i18n || !state.i18n.strings) return out;
+    for (var i = 0; i < SUPPORTED.length; i++) {
+      var dict = state.i18n.strings[SUPPORTED[i]];
+      if (dict && dict[key]) out.push(dict[key]);
+    }
+    return out;
+  }
+
+  // Alternate English spellings for popular-spa areas that romanization alone does not produce.
+  var POP_ALIASES = {
+    '서울 명동': ['myungdong'],
+    '서울 강남·청담·신사': ['kangnam'],
+    '부산': ['pusan']
+  };
+
+  function shopHaystack(s) {
+    var parts = [s.name, s.owner || '', s.region, s.province, s.district || '', s.address, s.phone, s.certNo || '', s.certType || '', s.note || ''];
+    var rk = REGION_KEY[s.region];
+    if (rk) parts = parts.concat(eachLangLabel('region.' + rk));
+    parts = parts.concat(eachLangLabel(s.category === 'large' ? 'badge.large' : 'badge.ksca'));
+    if (s.certType) parts = parts.concat(eachLangLabel(s.certType.indexOf('우수') !== -1 ? 'badge.cert.excellent' : 'badge.cert.member'));
+    parts.push(s.category || '', 'esthetic', 'aesthetic', '에스테틱', 'spa', '스파');
+    parts.push(rrRomanize(s.name), rrRomanize(s.owner || ''), rrRomanize(s.province), rrRomanize(s.district || ''), rrRomanize(s.address), rrRomanize(s.region));
+    return buildHay(parts);
+  }
+
+  function popHaystack(p) {
+    var parts = [p.nameKo, p.nameEn, p.area, p.location, p.categoryKo, p.signature, p.note || '', p.creatrip || '', (p.tags || []).join(' ')];
+    var ak = AREA_KEY[p.area];
+    if (ak) parts = parts.concat(eachLangLabel('pop.area.' + ak));
+    (p.tags || []).forEach(function (tg) { parts = parts.concat(eachLangLabel('tag.' + tg)); });
+    parts.push(rrRomanize(p.nameKo || ''), rrRomanize(p.location || ''), rrRomanize(p.note || ''), rrRomanize(p.area || ''), rrRomanize(p.categoryKo || ''));
+    if (POP_ALIASES[p.area]) parts = parts.concat(POP_ALIASES[p.area]);
+    return buildHay(parts);
   }
 
   function fetchJSON(url) {
@@ -309,15 +409,11 @@
   }
 
   function filteredShops() {
-    var q = state.q.trim().toLowerCase();
-    var qDigits = q.replace(/[^0-9]/g, '');
+    var tokens = tokensOf(state.q);
     var list = state.shops.filter(function (s) {
       if (state.cat !== 'all' && s.category !== state.cat) return false;
       if (state.region !== 'all' && s.region !== state.region) return false;
-      if (!q) return true;
-      if (s._q.indexOf(q) !== -1) return true;
-      if (qDigits.length >= 3 && s._digits.indexOf(qDigits) !== -1) return true;
-      return false;
+      return matchTokens(s, tokens);
     });
     if (state.sort === 'beds') {
       list = list.slice().sort(function (a, b) { return (b.beds || -1) - (a.beds || -1) || a.id - b.id; });
@@ -409,8 +505,9 @@
     fetchJSON('data/shops.json').then(function (data) {
       state.shops = (Array.isArray(data) ? data : []).map(function (s) {
         s._digits = String(s.phone || '').replace(/[^0-9]/g, '');
-        s._q = [s.name, s.owner || '', s.region, s.province, s.district || '', s.address, s.phone, s.certNo || '', s.certType || '']
-          .join(' ').toLowerCase();
+        var h = shopHaystack(s);
+        s._q = h._q;
+        s._qc = h._qc;
         return s;
       });
       state.shopsLoaded = true;
@@ -490,18 +587,20 @@
 
   function renderPopular() {
     if (!el.popGrid) return;
+    var tokens = tokensOf(state.popQ);
     var list = state.popSpas.filter(function (p) {
-      return popularInArea(p) && popularHasTag(p, state.popTag);
+      return popularInArea(p) && popularHasTag(p, state.popTag) && matchTokens(p, tokens);
     });
     el.popGrid.innerHTML = list.map(spaCardHtml).join('');
     el.popGrid.setAttribute('aria-busy', 'false');
-    if (el.popCount) el.popCount.textContent = t('pop.count.tpl', { found: list.length });
+    if (el.popCount) el.popCount.textContent = list.length === 0 ? t('pop.count.zero') : t('pop.count.tpl', { found: list.length });
     if (el.popLoading) el.popLoading.hidden = true;
     if (el.popEmpty) el.popEmpty.hidden = list.length !== 0;
   }
 
   function renderPopTabs() {
     if (!el.popTabs) return;
+    var tokens = tokensOf(state.popQ);
     $all('.tab', el.popTabs).forEach(function (btn) {
       var area = btn.getAttribute('data-area');
       var on = area === state.popArea;
@@ -509,7 +608,7 @@
       var c = $('.tab-count', btn);
       if (c && state.popLoaded) {
         c.textContent = String(state.popSpas.filter(function (p) {
-          return (area === 'all' || p.area === area) && popularHasTag(p, state.popTag);
+          return (area === 'all' || p.area === area) && popularHasTag(p, state.popTag) && matchTokens(p, tokens);
         }).length);
       }
     });
@@ -517,7 +616,8 @@
 
   function renderPopTags() {
     if (!el.popTags) return;
-    var inArea = state.popSpas.filter(popularInArea);
+    var tokens = tokensOf(state.popQ);
+    var inArea = state.popSpas.filter(function (p) { return popularInArea(p) && matchTokens(p, tokens); });
     var html = '<button class="tag-chip" type="button" data-tag="all" aria-pressed="' + (state.popTag === 'all' ? 'true' : 'false') + '">' +
       '<span>' + esc(t('pop.tag.all')) + '</span><span class="tab-count">' + inArea.length + '</span></button>';
     html += TAG_ORDER.map(function (tag) {
@@ -543,9 +643,21 @@
     renderPopular();
   }
 
+  function setPopQuery(q) {
+    state.popQ = q || '';
+    if (el.popSearch && el.popSearch.value !== state.popQ) el.popSearch.value = state.popQ;
+    if (el.popSearchBox) el.popSearchBox.classList.toggle('has-value', state.popQ.length > 0);
+    renderPopTabs();
+    renderPopTags();
+    renderPopular();
+  }
+
   function resetPopFilters() {
     state.popArea = 'all';
     state.popTag = 'all';
+    state.popQ = '';
+    if (el.popSearch) el.popSearch.value = '';
+    if (el.popSearchBox) el.popSearchBox.classList.remove('has-value');
     renderPopTabs();
     renderPopTags();
     renderPopular();
@@ -556,7 +668,12 @@
     if (el.popLoading) el.popLoading.hidden = false;
     if (el.spaError) el.spaError.hidden = true;
     fetchJSON('data/popular-spas.json').then(function (data) {
-      state.popSpas = Array.isArray(data) ? data : [];
+      state.popSpas = (Array.isArray(data) ? data : []).map(function (p) {
+        var h = popHaystack(p);
+        p._q = h._q;
+        p._qc = h._qc;
+        return p;
+      });
       state.popLoaded = true;
       if (el.popLoading) el.popLoading.hidden = true;
       renderPopTabs();
@@ -727,7 +844,29 @@
       });
     }
     if (el.popEmptyReset) el.popEmptyReset.addEventListener('click', resetPopFilters);
+    if (el.popReset) el.popReset.addEventListener('click', resetPopFilters);
     if (el.spaRetry) el.spaRetry.addEventListener('click', loadPopularSpas);
+
+    var popTimer = null;
+    if (el.popSearch) {
+      el.popSearch.addEventListener('input', function () {
+        if (el.popSearchBox) el.popSearchBox.classList.toggle('has-value', el.popSearch.value.length > 0);
+        clearTimeout(popTimer);
+        popTimer = setTimeout(function () { setPopQuery(el.popSearch.value || ''); }, 120);
+      });
+      el.popSearch.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && el.popSearch.value) {
+          e.preventDefault();
+          setPopQuery('');
+        }
+      });
+    }
+    if (el.popSearchClear && el.popSearch) {
+      el.popSearchClear.addEventListener('click', function () {
+        setPopQuery('');
+        el.popSearch.focus();
+      });
+    }
   }
 
   function cacheElements() {
@@ -740,6 +879,10 @@
     el.tabs = $('#directory .tabs');
     el.popTabs = $('#popTabs');
     el.popTags = $('#popTags');
+    el.popSearchBox = $('#popSearchBox');
+    el.popSearch = $('#popSearch');
+    el.popSearchClear = $('#popSearchClear');
+    el.popReset = $('#popReset');
     el.popGrid = $('#spaGrid');
     el.popCount = $('#popCount');
     el.popLoading = $('#spaLoading');

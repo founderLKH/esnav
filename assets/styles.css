@@ -42,6 +42,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -786,6 +790,14 @@ html[dir="rtl"] .main-nav a::after {
 
 .search-box input::placeholder {
   color: #77839a;
+}
+
+/* The custom × button is the only clear control (hide the browser's own cancel glyph). */
+.search-box input::-webkit-search-cancel-button,
+.search-box input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .search-box input:focus {
@@ -3024,6 +3036,23 @@ html[dir="rtl"] .section-head p {
 
 .pop-tagbar + .pop-toolbar {
   margin-top: 14px;
+}
+
+/* Popular spas search toolbar: same white card as the directory toolbar */
+.pop-controls .pop-tagbar {
+  margin-top: 16px;
+}
+
+.pop-controls .pop-toolbar {
+  margin-top: 16px;
+}
+
+.pop-controls .search-box input {
+  padding-inline: 46px 46px;
+}
+
+.pop-controls .dir-count {
+  font-variant-numeric: tabular-nums;
 }
 
 .spa-grid {
