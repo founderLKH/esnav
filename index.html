@@ -194,7 +194,7 @@
             <div class="search-box" id="searchBox">
               <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
               <input id="shopSearch" type="search" inputmode="search" autocomplete="off" spellcheck="false"
-                     placeholder="이름, 지역, 주소, 전화번호로 검색" data-i18n-attr="placeholder:dir.search.ph;aria-label:dir.search.aria"
+                     placeholder="이름·지역·동네·주소로 검색 (예: 강남, 제주)" data-i18n-attr="placeholder:dir.search.ph;aria-label:dir.search.aria"
                      aria-label="샵 검색" aria-describedby="dirDisclaimer">
               <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기" data-i18n-attr="aria-label:dir.search.clear">
                 <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
@@ -290,29 +290,47 @@
           <p data-i18n-html="affiliate.banner"><strong>제휴 예약 안내</strong> — 이 페이지의 예약 링크는 Creatrip 제휴 링크입니다. 링크를 통해 예약하시면 <strong>이용자에게 추가 비용 없이</strong> ESNAV가 일정 수수료를 받을 수 있습니다. 예약·결제는 Creatrip에서 이루어지며, ESNAV의 제휴 대상은 <strong>비의료 스파·에스테틱(헤드스파·페이셜·바디케어)</strong>뿐입니다. 병원 알선·환자 유치·메디컬 시술 중개는 제공하지 않습니다.</p>
         </div>
 
-        <div class="pop-tagbar reveal">
-          <div class="pop-tags" id="popTags" role="group" aria-label="시술 태그 필터" data-i18n-attr="aria-label:pop.tags.aria"></div>
-        </div>
-
-        <div class="pop-toolbar reveal">
-          <div class="tabs pop-tabs" id="popTabs" role="group" aria-label="지역 필터" data-i18n-attr="aria-label:pop.filter.aria">
-            <button class="tab" type="button" data-area="all" aria-pressed="true">
-              <span data-i18n="pop.area.all">전체 지역</span><span class="tab-count">27</span>
-            </button>
-            <button class="tab" type="button" data-area="서울 명동" aria-pressed="false">
-              <span data-i18n="pop.area.myungdong">서울 명동</span><span class="tab-count">8</span>
-            </button>
-            <button class="tab" type="button" data-area="서울 강남·청담·신사" aria-pressed="false">
-              <span data-i18n="pop.area.gangnam">서울 강남·청담·신사</span><span class="tab-count">10</span>
-            </button>
-            <button class="tab" type="button" data-area="서울 홍대·성수" aria-pressed="false">
-              <span data-i18n="pop.area.hongdae">서울 홍대·성수</span><span class="tab-count">7</span>
-            </button>
-            <button class="tab" type="button" data-area="부산" aria-pressed="false">
-              <span data-i18n="pop.area.busan">부산</span><span class="tab-count">2</span>
+        <div class="toolbar pop-controls reveal">
+          <div class="toolbar-top">
+            <div class="search-box" id="popSearchBox">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input id="popSearch" type="search" inputmode="search" autocomplete="off" spellcheck="false"
+                     placeholder="이름·지역·시술로 검색 (예: 명동, 헤드스파)" data-i18n-attr="placeholder:pop.search.ph;aria-label:pop.search.aria"
+                     aria-label="인기 스파 검색">
+              <button class="search-clear" id="popSearchClear" type="button" aria-label="검색어 지우기" data-i18n-attr="aria-label:dir.search.clear">
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+              </button>
+            </div>
+            <button class="btn-reset" id="popReset" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
+              <span data-i18n="dir.reset">초기화</span>
             </button>
           </div>
-          <p class="dir-count" id="popCount" aria-live="polite">27곳 표시</p>
+
+          <div class="pop-tagbar">
+            <div class="pop-tags" id="popTags" role="group" aria-label="시술 태그 필터" data-i18n-attr="aria-label:pop.tags.aria"></div>
+          </div>
+
+          <div class="pop-toolbar">
+            <div class="tabs pop-tabs" id="popTabs" role="group" aria-label="지역 필터" data-i18n-attr="aria-label:pop.filter.aria">
+              <button class="tab" type="button" data-area="all" aria-pressed="true">
+                <span data-i18n="pop.area.all">전체 지역</span><span class="tab-count">27</span>
+              </button>
+              <button class="tab" type="button" data-area="서울 명동" aria-pressed="false">
+                <span data-i18n="pop.area.myungdong">서울 명동</span><span class="tab-count">8</span>
+              </button>
+              <button class="tab" type="button" data-area="서울 강남·청담·신사" aria-pressed="false">
+                <span data-i18n="pop.area.gangnam">서울 강남·청담·신사</span><span class="tab-count">10</span>
+              </button>
+              <button class="tab" type="button" data-area="서울 홍대·성수" aria-pressed="false">
+                <span data-i18n="pop.area.hongdae">서울 홍대·성수</span><span class="tab-count">7</span>
+              </button>
+              <button class="tab" type="button" data-area="부산" aria-pressed="false">
+                <span data-i18n="pop.area.busan">부산</span><span class="tab-count">2</span>
+              </button>
+            </div>
+            <p class="dir-count" id="popCount" aria-live="polite">27곳 표시</p>
+          </div>
         </div>
 
         <div class="spa-grid" id="spaGrid" aria-live="polite" aria-busy="true"></div>
@@ -323,8 +341,8 @@
           <button class="btn btn-outline" id="spaRetry" type="button" data-i18n="dir.error.retry">다시 시도</button>
         </div>
         <div class="dir-empty" id="popEmpty" hidden>
-          <h3 data-i18n="dir.empty.title">조건에 맞는 샵이 없습니다</h3>
-          <p data-i18n="pop.empty.desc">다른 시술 태그나 지역을 선택해 보세요.</p>
+          <h3 data-i18n="pop.empty.title">조건에 맞는 스파가 없습니다</h3>
+          <p data-i18n="pop.empty.desc">다른 검색어·시술 태그·지역을 선택해 보세요.</p>
           <button class="btn btn-outline" id="popEmptyReset" type="button" data-i18n="dir.empty.reset">필터 초기화</button>
         </div>
 
