@@ -29,6 +29,8 @@
     '부산': 'busan'
   };
 
+  var TAG_ORDER = ['head', 'facial', 'contour', 'herbal', 'body', 'scalp', 'luxury', 'foot', 'vegan'];
+
   /* Public density data — transcribed from the cited public sources (2027-01-01/02). */
   var PROVINCES = [
     ['province.gyeonggi', 11381, '25.2%', true],
@@ -75,6 +77,7 @@
     popSpas: [],
     popLoaded: false,
     popArea: 'all',
+    popTag: 'all',
     q: '',
     cat: 'all',
     region: 'all',
@@ -477,15 +480,24 @@
     '</article>';
   }
 
+  function popularInArea(p) {
+    return state.popArea === 'all' || p.area === state.popArea;
+  }
+
+  function popularHasTag(p, tag) {
+    return tag === 'all' || (p.tags || []).indexOf(tag) !== -1;
+  }
+
   function renderPopular() {
     if (!el.popGrid) return;
     var list = state.popSpas.filter(function (p) {
-      return state.popArea === 'all' || p.area === state.popArea;
+      return popularInArea(p) && popularHasTag(p, state.popTag);
     });
     el.popGrid.innerHTML = list.map(spaCardHtml).join('');
     el.popGrid.setAttribute('aria-busy', 'false');
     if (el.popCount) el.popCount.textContent = t('pop.count.tpl', { found: list.length });
     if (el.popLoading) el.popLoading.hidden = true;
+    if (el.popEmpty) el.popEmpty.hidden = list.length !== 0;
   }
 
   function renderPopTabs() {
@@ -496,14 +508,46 @@
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       var c = $('.tab-count', btn);
       if (c && state.popLoaded) {
-        c.textContent = String(area === 'all' ? state.popSpas.length : state.popSpas.filter(function (p) { return p.area === area; }).length);
+        c.textContent = String(state.popSpas.filter(function (p) {
+          return (area === 'all' || p.area === area) && popularHasTag(p, state.popTag);
+        }).length);
       }
     });
+  }
+
+  function renderPopTags() {
+    if (!el.popTags) return;
+    var inArea = state.popSpas.filter(popularInArea);
+    var html = '<button class="tag-chip" type="button" data-tag="all" aria-pressed="' + (state.popTag === 'all' ? 'true' : 'false') + '">' +
+      '<span>' + esc(t('pop.tag.all')) + '</span><span class="tab-count">' + inArea.length + '</span></button>';
+    html += TAG_ORDER.map(function (tag) {
+      var n = inArea.filter(function (p) { return popularHasTag(p, tag); }).length;
+      return '<button class="tag-chip" type="button" data-tag="' + tag + '" aria-pressed="' + (state.popTag === tag ? 'true' : 'false') + '">' +
+        '<span>' + esc(t('tag.' + tag)) + '</span><span class="tab-count">' + n + '</span></button>';
+    }).join('');
+    el.popTags.innerHTML = html;
   }
 
   function setPopArea(area) {
     state.popArea = area || 'all';
     renderPopTabs();
+    renderPopTags();
+    renderPopular();
+  }
+
+  function setPopTag(tag) {
+    if (tag !== 'all' && TAG_ORDER.indexOf(tag) === -1) tag = 'all';
+    state.popTag = tag;
+    renderPopTabs();
+    renderPopTags();
+    renderPopular();
+  }
+
+  function resetPopFilters() {
+    state.popArea = 'all';
+    state.popTag = 'all';
+    renderPopTabs();
+    renderPopTags();
     renderPopular();
   }
 
@@ -516,6 +560,7 @@
       state.popLoaded = true;
       if (el.popLoading) el.popLoading.hidden = true;
       renderPopTabs();
+      renderPopTags();
       renderPopular();
     }).catch(function (err) {
       if (el.popLoading) el.popLoading.hidden = true;
@@ -552,6 +597,7 @@
     }
     if (state.popLoaded) {
       renderPopTabs();
+      renderPopTags();
       renderPopular();
     }
 
@@ -674,6 +720,13 @@
         btn.addEventListener('click', function () { setPopArea(btn.getAttribute('data-area')); });
       });
     }
+    if (el.popTags) {
+      el.popTags.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-tag]') : null;
+        if (btn) setPopTag(btn.getAttribute('data-tag'));
+      });
+    }
+    if (el.popEmptyReset) el.popEmptyReset.addEventListener('click', resetPopFilters);
     if (el.spaRetry) el.spaRetry.addEventListener('click', loadPopularSpas);
   }
 
@@ -686,9 +739,12 @@
     el.reset = $('#dirReset');
     el.tabs = $('#directory .tabs');
     el.popTabs = $('#popTabs');
+    el.popTags = $('#popTags');
     el.popGrid = $('#spaGrid');
     el.popCount = $('#popCount');
     el.popLoading = $('#spaLoading');
+    el.popEmpty = $('#popEmpty');
+    el.popEmptyReset = $('#popEmptyReset');
     el.spaError = $('#spaError');
     el.spaRetry = $('#spaRetry');
     el.region = $('#regionSelect');

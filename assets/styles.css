@@ -2975,6 +2975,57 @@ html[dir="rtl"] .section-head p {
   gap: 8px;
 }
 
+.pop-tagbar {
+  margin-top: clamp(18px, 2.4vw, 26px);
+}
+
+.pop-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #d6ccb8;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink-2);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tag-chip:hover {
+  border-color: var(--navy);
+}
+
+.tag-chip[aria-pressed="true"] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--ivory);
+}
+
+.tag-chip .tab-count {
+  min-width: 26px;
+  padding: 1px 6px;
+  font-size: 0.74rem;
+}
+
+.tag-chip[aria-pressed="true"] .tab-count {
+  background: rgba(210, 180, 129, 0.22);
+  color: var(--gold-soft);
+}
+
+.pop-tagbar + .pop-toolbar {
+  margin-top: 14px;
+}
+
 .spa-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -3140,6 +3191,13 @@ html[dir="rtl"] .section-head p {
   }
   .pop-tabs .tab {
     flex: 1 1 auto;
+  }
+  .pop-tags {
+    gap: 6px;
+  }
+  .tag-chip {
+    padding: 0 10px;
+    font-size: 0.8rem;
   }
   .spa-card {
     padding: 18px;
